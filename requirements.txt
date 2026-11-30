@@ -1,0 +1,9 @@
+# 발표용 PC에서 웹앱을 돌리거나 로컬에서 실행할 때 설치 (Colab에는 이미 설치되어 있음)
+torch>=2.0
+torchvision>=0.15
+numpy
+pillow
+matplotlib
+
+# 웹앱
+gradio

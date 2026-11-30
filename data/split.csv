@@ -1,0 +1,106 @@
+file,class,split
+131034717.1.jpg,galaxy,test
+20250918-043518-990-tqk0gXKz.png,galaxy,test
+26a120af-2fed-56cf-8e9e-0c69c8d60203.png,galaxy,test
+SE-fb776611-e465-4105-93b1-5e3f0bae1fda.jpg,galaxy,test
+a997f5c9ea2a43088ea63fcd54d3a424.jpg,galaxy,test
+c079fa2a-b7b5-4d13-81bc-803b5b41d833.jpg,galaxy,test
+images (11).jpg,galaxy,test
+samsung-galaxy-s26-ultra-review_6nek.jpg,galaxy,test
+images (1).jpeg,iphone,test
+images (12).jpeg,iphone,test
+images (36).jpeg,iphone,test
+images (37).jpeg,iphone,test
+images (40).jpeg,iphone,test
+images (5).jpeg,iphone,test
+shopping (5).webp,iphone,test
+shopping (7).webp,iphone,test
+0067d5c3e53175124ce7d7042b9d7ce4.jpg,galaxy,train
+022c108c78046c608629448ca2490679.jpg,galaxy,train
+131034711.1.jpg,galaxy,train
+1468198_411066_3735.jpeg,galaxy,train
+1771570839480.png,galaxy,train
+1785746752385_img_a8571314.webp,galaxy,train
+2024012618051766.png,galaxy,train
+20240715172616_65944.jpg,galaxy,train
+2345050_1169609_2037.jpg,galaxy,train
+3c370790955a49674981d291f158bc3c.png,galaxy,train
+438680_421666_3726.jpg,galaxy,train
+62c04daa86936fad2bcdb30329e057ff.png,galaxy,train
+8.jpg,galaxy,train
+9c10bb21-362d-4e90-912d-9e2e9a36852e.jpg,galaxy,train
+9cda54f414e6c10f73d6bf57ffba93e8.jpg,galaxy,train
+NISI20200806_0000577181_web.jpg,galaxy,train
+SE-93db1afb-727b-4ca9-8bda-e025e0816a92.jpg,galaxy,train
+SMCDesign3S25S25seriesdesignan-80378a23-227b-474e-bbe6-34b52d3535d1-1260002669.jpg,galaxy,train
+SSI_20210117164907_O2.jpg,galaxy,train
+_2_600.jpg,galaxy,train
+_6_600.jpg,galaxy,train
+images (10).jpg,galaxy,train
+images (12).jpg,galaxy,train
+images (13).jpg,galaxy,train
+images (14).jpg,galaxy,train
+images (15).jpg,galaxy,train
+images (16).jpg,galaxy,train
+images (2).jpg,galaxy,train
+images (3).jpg,galaxy,train
+images (5).jpg,galaxy,train
+images (9).jpg,galaxy,train
+img.jpg,galaxy,train
+img_189330_1.png,galaxy,train
+k271286p1n1.jpg,galaxy,train
+spec-galaxy-s25-navy.webp,galaxy,train
+spec-galaxy-s25-ultra-titanium-black.webp,galaxy,train
+spec-galaxy-s25-ultra-titanium-silverblue.webp,galaxy,train
+다운로드.webp,galaxy,train
+images (11).jpeg,iphone,train
+images (13).jpeg,iphone,train
+images (14).jpeg,iphone,train
+images (15).jpeg,iphone,train
+images (16).jpeg,iphone,train
+images (17).jpeg,iphone,train
+images (20).jpeg,iphone,train
+images (21).jpeg,iphone,train
+images (23).jpeg,iphone,train
+images (25).jpeg,iphone,train
+images (28).jpeg,iphone,train
+images (29).jpeg,iphone,train
+images (3).jpeg,iphone,train
+images (30).jpeg,iphone,train
+images (31).jpeg,iphone,train
+images (32).jpeg,iphone,train
+images (33).jpeg,iphone,train
+images (34).jpeg,iphone,train
+images (35).jpeg,iphone,train
+images (39).jpeg,iphone,train
+images (4).jpeg,iphone,train
+images (6).jpeg,iphone,train
+images (8).jpeg,iphone,train
+images.jpeg,iphone,train
+images.png,iphone,train
+iphone-compare-iphone-17-202609.png,iphone,train
+shopping (1).webp,iphone,train
+shopping (2).webp,iphone,train
+shopping (3).webp,iphone,train
+shopping (4).webp,iphone,train
+shopping (8).webp,iphone,train
+shopping (9).webp,iphone,train
+shopping.webp,iphone,train
+다운로드.jpeg,iphone,train
+다운로드.webp,iphone,train
+8aa50367f54ad9bba6cd7a729d2410f1.webp,galaxy,val
+9d1b5343-b539-45a5-bef0-2fafb65eb201.jpg,galaxy,val
+SE-29e59230-b9e5-483a-bd69-d2c82a2f88a9.png,galaxy,val
+cetizen_s27ultrarumor_04.jpg,galaxy,val
+images (1).jpg,galaxy,val
+images (17).jpg,galaxy,val
+images.jpg,galaxy,val
+samsung-galaxy-s22-pink-rear-260nw-2127993884.webp,galaxy,val
+images (10).jpeg,iphone,val
+images (19).jpeg,iphone,val
+images (24).jpeg,iphone,val
+images (26).jpeg,iphone,val
+images (27).jpeg,iphone,val
+images (41).jpeg,iphone,val
+images (7).jpeg,iphone,val
+다운로드 (1).jpeg,iphone,val

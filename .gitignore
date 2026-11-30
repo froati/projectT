@@ -11,3 +11,10 @@ venv/
 
 # 발표 자료 (저장소에 올리지 않음)
 ppt/
+
+# 분할 결과(복사본)와 학습 가중치: split.py와 train.py로 다시 만들 수 있음
+data/train/*/*
+data/val/*/*
+data/test/*/*
+!data/*/*/.gitkeep
+checkpoints/

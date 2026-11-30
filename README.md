@@ -6,7 +6,7 @@
 
 자세한 계획은 [팀플 기획서.md](팀플%20기획서.md)를 보세요.
 
-> **진행 상태 (2026-11-30)**: 기획 단계입니다. 아래 폴더 구조와 실행 방법은 계획이며, 코드가 추가되면 갱신합니다.
+> **진행 상태 (2026-11-30)**: 사진 수집 중이고, 분할·학습·평가 코드와 Colab 노트북이 준비되어 있습니다. 웹앱(`app/`)과 로고 가림 스크립트는 아직 없습니다.
 
 ## 목표
 
@@ -62,7 +62,7 @@
 
 ## 폴더 구조
 
-사진 데이터는 저장소에 포함합니다(수업 과제용). 모델 가중치(`.pth`)는 용량 때문에 올리지 않습니다(`.gitignore`). `src/`, `app/`의 파일은 아직 계획입니다.
+사진 데이터는 저장소에 포함합니다(수업 과제용). 모델 가중치(`.pth`)와 분할된 복사본(`data/train|val|test`)은 올리지 않습니다(`.gitignore`). 분할 결과는 `data/split.csv`에 기록되어 같은 seed로 다시 만들 수 있습니다.
 
 ```
 projectT/
@@ -73,20 +73,49 @@ projectT/
 │   ├── test/{iphone,galaxy}/
 │   ├── test_masked/{iphone,galaxy}/ # 로고 가린 test셋 (E3)
 │   ├── test_real/{iphone,galaxy}/   # 직접 찍은 실제 사진 test셋 (E4)
-│   └── metadata.csv
+│   ├── split.csv                    # 어떤 사진이 어느 셋으로 갔는지
+│   └── duplicates.csv               # 분할할 때 중복으로 빠진 사진
 ├── src/
-│   ├── transforms.py  # 학습과 웹앱이 같이 쓰는 전처리
-│   ├── split.py       # 중복 제거, 무작위 분할
-│   ├── mask_logo.py   # 로고 가린 사본 생성
-│   └── train.py       # 학습·평가
-├── app/               # 웹앱, predict.py
-├── results/           # 실험별 학습 곡선, 혼동행렬
-└── docs/              # PPT, 보고서
+│   ├── transforms.py  # 학습과 웹앱이 같이 쓰는 전처리 (정사각형 여백 → 224 → 정규화)
+│   ├── models.py      # ResNet-18, ConvNeXt-Tiny 만들기와 .pth 불러오기
+│   ├── split.py       # 중복 제거, 무작위 70/15/15 분할
+│   ├── train.py       # 학습, val 최고 epoch 가중치 저장
+│   ├── evaluate.py    # test·test_masked·test_real 평가
+│   └── predict.py     # 사진 한 장 예측 (웹앱에서 사용)
+├── notebooks/
+│   └── train_colab.ipynb  # Colab에서 분할부터 평가까지 순서대로 실행
+├── app/               # 웹앱 (예정)
+├── checkpoints/       # 학습한 가중치 .pth (Git 제외)
+├── results/           # 실험별 metrics.json, 학습 곡선, 평가 결과, summary.csv
+└── docs/              # 보고서
 ```
 
 ## 실행 방법
 
-코드가 추가되면 작성합니다. 학습 재현 방법과 웹앱 실행 방법을 적을 예정입니다.
+### Colab (추천)
+[notebooks/train_colab.ipynb](notebooks/train_colab.ipynb)를 Colab에서 열고 런타임을 **T4 GPU**로 바꾼 뒤 위에서부터 실행합니다. 가중치와 결과는 Google Drive의 `MyDrive/projectT/`에 저장됩니다.
+
+### 로컬
+```bash
+pip install -r requirements.txt
+
+# 1. 분할 (중복 검사 + 무작위 70/15/15, seed 고정)
+python src/split.py --seed 42
+
+# 2. 학습 (val 정확도가 가장 높은 epoch을 checkpoints/에 저장)
+python src/train.py --model resnet18 --mode transfer     # E1
+python src/train.py --model resnet18 --mode finetune     # E1
+python src/train.py --model convnext_tiny --mode finetune  # E2
+python src/train.py --model convnext_tiny --mode finetune --aug off  # 증강 전후
+
+# 3. val로 최종 모델을 고른 뒤 test셋 평가 (E3·E4 포함, 사진이 없는 셋은 건너뜀)
+python src/evaluate.py --ckpt checkpoints/convnext_tiny_finetune_augon_s42.pth
+
+# 사진 한 장 예측
+python src/predict.py --ckpt checkpoints/convnext_tiny_finetune_augon_s42.pth 사진.jpg
+```
+
+기본값: epoch 10, batch 16, ResNet-18은 SGD(momentum 0.9, lr 0.001), ConvNeXt-Tiny는 AdamW(lr 0.0001). `--epochs`, `--lr`, `--optimizer`, `--seed`로 바꿀 수 있습니다.
 
 ## 일정
 
