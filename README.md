@@ -127,7 +127,7 @@ python src/predict.py --ckpt checkpoints/convnext_tiny_finetune_augon_s42.pth �
 | 12/3 | E1, E2 모델 학습, 웹앱에 모델 연결 |
 | 12/4 | E2 마무리, E3, E4, 오류 분석과 추가 수집 |
 | 12/5~12/6 | val로 최종 모델 확정, PPT, 보고서, README |
-| **12/7 (월)** | **최종발표 · 데모** |
+| **12/7 (월)** | **최종발표 · 데모 (7분: 발표 5분 + 데모 2분)** |
 
 ## 역할
 
