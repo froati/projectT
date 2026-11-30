@@ -50,11 +50,20 @@
 
 노트북에서 도는 Python 웹앱(Gradio 또는 Streamlit)입니다. 사진을 올리면 "아이폰 / 갤럭시"와 클래스별 확률을 보여 줍니다. 학습된 가중치(`.pth`)를 불러와 학습 때와 같은 검증용 transform으로 예측합니다.
 
-## 폴더 구조 (계획)
+## 폴더 구조
+
+사진(`data/` 아래 이미지)과 모델 가중치(`.pth`)는 용량 때문에 저장소에 올리지 않습니다(`.gitignore`). 폴더만 `.gitkeep`으로 유지합니다. `src/`, `app/`의 파일은 아직 계획입니다.
 
 ```
 projectT/
-├── data/              # ImageFolder 형식: train|val|test/{iphone,galaxy}, metadata.csv
+├── data/
+│   ├── raw/web/       # 인터넷 사진 원본
+│   ├── raw/photo/     # 직접 촬영 원본
+│   ├── train/{iphone,galaxy}/       # ImageFolder 형식, 폰 단위 분할 결과
+│   ├── val/{iphone,galaxy}/
+│   ├── test/{iphone,galaxy}/
+│   ├── test_masked/{iphone,galaxy}/ # 로고 가린 test셋 (E3)
+│   └── metadata.csv
 ├── src/
 │   ├── transforms.py  # 학습과 웹앱이 같이 쓰는 전처리
 │   ├── split.py       # 폰 ID 단위 분할

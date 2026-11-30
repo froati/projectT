@@ -1,0 +1,17 @@
+# 사진 데이터는 용량이 커서 저장소에 올리지 않음 (폴더 구조만 유지)
+data/**/*.jpg
+data/**/*.jpeg
+data/**/*.png
+data/**/*.heic
+!data/**/.gitkeep
+
+# 모델 가중치
+*.pth
+*.pt
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
