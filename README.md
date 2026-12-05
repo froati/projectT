@@ -84,7 +84,7 @@ python src/evaluate.py --ckpt checkpoints/convnext_tiny_finetune_augon_s42.pth
 python src/predict.py --ckpt checkpoints/convnext_tiny_finetune_augon_s42.pth 사진.jpg
 ```
 
-실행 이름은 `모델_방식_aug{on|off}_s{seed}` 형식입니다. `--epochs`, `--lr`, `--optimizer`, `--seed`로 설정을 바꿀 수 있습니다.
+실행 이름은 `모델_방식_aug{on|off}_s{seed}` 형식이고, epoch을 10이 아닌 값으로 바꾸면 끝에 `_e{epoch}`이 붙습니다. val 정확도가 가장 높은 epoch을 저장하되, 정확도가 같으면 val 손실이 낮은 epoch을 저장합니다. `--epochs`, `--lr`, `--optimizer`, `--seed`로 설정을 바꿀 수 있습니다.
 
 ## 폴더 구조
 

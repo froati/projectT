@@ -10,6 +10,7 @@
     metrics.json    설정, 최고 val 정확도, epoch별 기록
     curves.png      학습 곡선(손실, 정확도)
 가중치: <--ckpt-dir>/<실행 이름>.pth  (기본 checkpoints/, Git에 올리지 않음)
+실행 이름: 모델_방식_aug{on|off}_s{seed}, epoch이 10이 아니면 끝에 _e{epoch}
 """
 import argparse
 import json
@@ -97,7 +98,9 @@ def main():
 
     optimizer_name = args.optimizer or ("sgd" if args.model == "resnet18" else "adamw")
     lr = args.lr or (1e-3 if optimizer_name == "sgd" else 1e-4)
-    name = args.name or f"{args.model}_{args.mode}_aug{args.aug}_s{args.seed}"
+    # epoch을 기본값(10)에서 바꾸면 이름에 붙여서 기존 실행을 덮어쓰지 않게 한다.
+    epoch_tag = "" if args.epochs == 10 else f"_e{args.epochs}"
+    name = args.name or f"{args.model}_{args.mode}_aug{args.aug}_s{args.seed}{epoch_tag}"
 
     set_seed(args.seed)
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -127,17 +130,19 @@ def main():
 
     print(f"[{name}] device={device} classes={train_ds.classes} "
           f"train={len(train_ds)} val={len(val_ds)} optimizer={optimizer_name} lr={lr}")
-    history, best = [], {"val_acc": -1.0, "epoch": 0}
+    history, best = [], {"val_acc": -1.0, "val_loss": float("inf"), "epoch": 0}
     start = time.time()
     for epoch in range(1, args.epochs + 1):
         tl, ta = run_epoch(model, train_loader, criterion, device, optimizer)
         vl, va = run_epoch(model, val_loader, criterion, device)
         history.append({"epoch": epoch, "train_loss": tl, "train_acc": ta, "val_loss": vl, "val_acc": va})
         mark = ""
-        if va > best["val_acc"]:
-            best = {"val_acc": va, "epoch": epoch}
+        # val 정확도가 가장 높은 epoch을 저장한다. 정확도가 같으면 val 손실이 더 낮은 쪽을 고른다.
+        # (val이 31장이라 여러 epoch이 100%로 같아지는 경우가 많다. 손실이 낮을수록 더 확신 있게 맞힌 것이다.)
+        if va > best["val_acc"] or (va == best["val_acc"] and vl < best["val_loss"]):
+            best = {"val_acc": va, "val_loss": vl, "epoch": epoch}
             save_checkpoint(ckpt_path, model, args.model, args.mode, train_ds.classes,
-                            extra={"epoch": epoch, "val_acc": va, "run_name": name})
+                            extra={"epoch": epoch, "val_acc": va, "val_loss": vl, "run_name": name})
             mark = "  * 저장"
         print(f"  epoch {epoch:2d}  train loss {tl:.3f} acc {ta:.3f}  |  val loss {vl:.3f} acc {va:.3f}{mark}")
 
@@ -147,12 +152,13 @@ def main():
         "optimizer": optimizer_name, "lr": lr, "epochs": args.epochs, "batch": args.batch,
         "seed": args.seed, "classes": train_ds.classes,
         "n_train": len(train_ds), "n_val": len(val_ds),
-        "best_val_acc": best["val_acc"], "best_epoch": best["epoch"],
+        "best_val_acc": best["val_acc"], "best_val_loss": best["val_loss"], "best_epoch": best["epoch"],
         "train_seconds": round(elapsed, 1), "checkpoint": str(ckpt_path), "history": history,
     }
     (out_dir / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
     plot_curves(history, out_dir / "curves.png")
-    print(f"[{name}] 최고 val acc {best['val_acc']:.3f} (epoch {best['epoch']}), {elapsed:.0f}초, 가중치 {ckpt_path}")
+    print(f"[{name}] 최고 val acc {best['val_acc']:.3f}, loss {best['val_loss']:.3f} (epoch {best['epoch']}), "
+          f"{elapsed:.0f}초, 가중치 {ckpt_path}")
 
 
 if __name__ == "__main__":
