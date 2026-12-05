@@ -1,0 +1,27 @@
+{
+  "run_name": "convnext_tiny_finetune_augon_s42_v2",
+  "checkpoint": "/content/drive/MyDrive/projectT/checkpoints/convnext_tiny_finetune_augon_s42_v2.pth",
+  "classes": [
+    "galaxy",
+    "iphone"
+  ],
+  "val_acc": 1.0,
+  "device": "cuda",
+  "sets": {
+    "test": {
+      "n": 31,
+      "accuracy": 1.0,
+      "confusion": [
+        [
+          16,
+          0
+        ],
+        [
+          0,
+          15
+        ]
+      ],
+      "ms_per_image": 6.6
+    }
+  }
+}
