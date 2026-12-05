@@ -1,0 +1,93 @@
+{
+  "run_name": "convnext_tiny_finetune_augon_s2",
+  "model": "convnext_tiny",
+  "mode": "finetune",
+  "aug": "on",
+  "optimizer": "adamw",
+  "lr": 0.0001,
+  "epochs": 10,
+  "batch": 16,
+  "seed": 2,
+  "classes": [
+    "galaxy",
+    "iphone"
+  ],
+  "n_train": 148,
+  "n_val": 31,
+  "best_val_acc": 1.0,
+  "best_epoch": 2,
+  "train_seconds": 48.6,
+  "checkpoint": "/content/drive/MyDrive/projectT/checkpoints/convnext_tiny_finetune_augon_s2.pth",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.5070267303569896,
+      "train_acc": 0.7837837837837838,
+      "val_loss": 0.2404428436871498,
+      "val_acc": 0.967741935483871
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.1812822810701422,
+      "train_acc": 0.9324324324324325,
+      "val_loss": 0.07266093381950932,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.03426097726096978,
+      "train_acc": 1.0,
+      "val_loss": 0.02589941541514089,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.012830606586224324,
+      "train_acc": 1.0,
+      "val_loss": 0.012679955831939173,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.006329799159052405,
+      "train_acc": 1.0,
+      "val_loss": 0.007260925617189177,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.003438168132954554,
+      "train_acc": 1.0,
+      "val_loss": 0.004814778980348379,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.002153165967241433,
+      "train_acc": 1.0,
+      "val_loss": 0.003661544017133213,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.0015530540463137062,
+      "train_acc": 1.0,
+      "val_loss": 0.003040910563281467,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.00461723399820511,
+      "train_acc": 1.0,
+      "val_loss": 0.0032645110716863026,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.00281146025549419,
+      "train_acc": 1.0,
+      "val_loss": 0.0017761367358147136,
+      "val_acc": 1.0
+    }
+  ]
+}

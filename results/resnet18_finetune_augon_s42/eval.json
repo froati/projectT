@@ -1,0 +1,27 @@
+{
+  "run_name": "resnet18_finetune_augon_s42",
+  "checkpoint": "/content/drive/MyDrive/projectT/checkpoints/resnet18_finetune_augon_s42.pth",
+  "classes": [
+    "galaxy",
+    "iphone"
+  ],
+  "val_acc": 0.9032258064516129,
+  "device": "cuda",
+  "sets": {
+    "test": {
+      "n": 31,
+      "accuracy": 0.8709677419354839,
+      "confusion": [
+        [
+          14,
+          2
+        ],
+        [
+          2,
+          13
+        ]
+      ],
+      "ms_per_image": 4.0
+    }
+  }
+}
