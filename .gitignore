@@ -18,3 +18,9 @@ data/val/*/*
 data/test/*/*
 !data/*/*/.gitkeep
 checkpoints/
+
+# prepare_raw.py가 바꾸기 전 원본 (확인 후 삭제)
+data/raw_backup/
+
+# 범위 밖이라 뺀 사진 (폴더블 등)
+data/raw_excluded/
