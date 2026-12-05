@@ -2,7 +2,7 @@
 
 마감: **12/7(월) 최종발표 7분** (발표 5분 + 데모 2분, 발표자 A → B 한 번 교대). 자세한 계획은 [팀플 기획서.md](팀플%20기획서.md), 학습 순서는 [학습 계획.md](학습%20계획.md)를 보세요.
 
-완료한 항목은 `[x]`로 바꿔 주세요. (12/5 기준으로 다시 정리함)
+완료한 항목은 `[x]`로 바꿔 주세요.
 
 ## 지금 상태
 - 데이터: 아이폰 103장, 갤럭시 107장 → train 148 / val 31 / test 31 (`data/split.csv`, seed 42)
@@ -11,46 +11,31 @@
 - 결과: `results/summary.csv`. 가중치는 Drive `MyDrive/projectT/checkpoints/`와 로컬 `checkpoints/` (Git 제외)
 - **아직 없는 것**: E3(`test_masked`)·E4(`test_real`) 사진, 웹앱 `app/app.py`
 
-## 오늘 12/5 (토) — 가장 급한 것
-
-**팀원 B**
-- [ ] **실제 사진 촬영**: 아이폰·갤럭시 각 1대 이상, 케이스 벗기고 강의실 책상·조명에서 각 10장 → `data/test_real/{iphone,galaxy}/` (이름: `iphone_real_001.jpg`)
-- [ ] **로고 가린 test셋**: `data/split.csv`에서 test인 31장을 복사해 로고를 검은 박스로 가림 → `data/test_masked/{iphone,galaxy}/` (파일 이름은 원본 그대로)
-- [ ] 두 셋을 커밋하고 푸시
+## 할 일
+- [ ] **실제 사진 촬영**: 아이폰·갤럭시를 케이스 없이 각 10장 찍어 `data/test_real/{iphone,galaxy}/`에 넣기 (강의실 책상·조명, 이름: `iphone_real_001.jpg`)
+- [ ] **로고 가린 test셋**: `split.csv`의 test 31장에서 로고를 검은 박스로 가려 `data/test_masked/{iphone,galaxy}/`에 넣기 (파일 이름은 원본 그대로)
+- [ ] 두 사진 셋을 커밋하고 푸시
+- [ ] Colab **12단계** 실행 (E3·E4 평가, 재학습 없음) → 결과를 `results/`에 커밋
+- [ ] E3·E4 결과 분석: `predictions_test_masked.csv`, `predictions_test_real.csv`에서 틀린 사진 확인
+- [ ] 결과표 완성: 모델별 `val / test / test_masked / test_real / 추론 시간`
 - [ ] **웹앱 `app/app.py`**: Gradio, `src/predict.py`의 `Predictor` 사용, 사진 업로드 + 웹캠, 클래스별 확률 표시
   - 가중치: `checkpoints/convnext_tiny_finetune_augon_s42_v2.pth`
   - 앱을 켤 때 모델을 한 번만 불러오고, 빈 이미지로 한 번 예측해 둠 (첫 예측 지연 방지)
   - `--share` 옵션 (필요할 때 폰으로 접속)
-
-**팀원 A**
-- [ ] 2차 학습 결과 커밋 (`results/`의 `_v2`, `_e20` 4개 실행, `summary.csv`)
-- [ ] B가 사진을 푸시하면 Colab **12단계** 실행 (E3·E4 평가, 재학습 없음) → 결과를 받아 `results/`에 커밋
-- [ ] 발표 자료: 데이터·모델·결과 1 (E1·E2)
-
-## 12/6 (일) — 결과 정리, 데모 준비
-
-**팀원 A**
-- [ ] E3·E4 결과 분석: `predictions_test_masked.csv`, `predictions_test_real.csv`에서 틀린 사진 확인
-- [ ] 결과표 완성: 모델별 `val / test / test_masked / test_real / 추론 시간`
-- [ ] README: 진행 상태 문구(11/30 기준) 고치기, 결과표와 최종 모델 이름 추가
-
-**팀원 B**
 - [ ] 발표 노트북에 환경 설치 (`pip install -r requirements.txt`), 가중치 넣고 웹앱 실행 확인
 - [ ] 발표 노트북 CPU에서 추론 시간 재기: `python src/evaluate.py --ckpt checkpoints/convnext_tiny_finetune_augon_s42_v2.pth --device cpu`
 - [ ] 강의실 조건으로 데모 리허설: 현장에서 폰 촬영 → 예측, 로고를 손가락으로 가린 사진
 - [ ] **백업 데모 영상 녹화** (라이브 데모 실패 대비)
-- [ ] 발표 자료: 결과 2 (E3·E4), 결론, 데모
-- [ ] README: 웹앱 실행 방법 추가
-
-**공동**
-- [ ] 발표 자료 합치기 (7~8장, 아이디어 발표 자료의 데이터 수치 "~150" → 210장으로 수정)
+- [ ] 발표 자료: 데이터·모델, 결과 1 (E1·E2), 결과 2 (E3·E4), 결론, 데모 → 합치기 (7~8장, 아이디어 발표 자료의 데이터 수치 "~150" → 210장으로 수정)
+- [ ] README: 진행 상태 문구(11/30 기준) 고치기, 결과표·최종 모델 이름·웹앱 실행 방법 추가
 - [ ] 리허설 2번: 발표 5분, 전체 7분 타이머
-- [ ] 보고서 (A: 방법·실험, B: 데이터·데모)
+- [ ] 보고서 (방법·실험, 데이터·데모)
 - [ ] 코드 주석 정리, 팀플 소감
-
-## 12/7 (월)
 - [ ] 발표 전: 노트북 전원 연결, 고성능 모드, 웹앱 미리 켜 두기
 - [ ] 최종발표 · 데모 (발표 0:00–3:20 A, 3:20–7:00 B)
+
+## 결정 필요
+- [ ] 케이스인지 애매한 사진 3장을 남길지: 갤럭시 `62c04daa….png`, `cetizen_s27ultrarumor_04.jpg`, 아이폰 `images (6).jpeg`
 
 ## 시간이 남으면
 - [ ] Grad-CAM 히트맵: 모델이 카메라를 보는지 확인. **흰 배경의 흰색 아이폰 15 Pro**(`g-zxi4HT2Rww8-unsplash.jpg`, ResNet이 계속 갤럭시로 틀림)부터 보기
@@ -64,9 +49,6 @@
 - 재현성: 같은 seed로 다시 학습하니 Colab GPU에서도 epoch별 기록이 똑같이 나옴
 - 한계: val·test가 각 31장(1장 = 3.2%p), 비슷한 연작 사진이 섞여 test 100%는 낙관적, 로고 의존 여부는 E3로 확인
 
-## 결정 필요
-- [ ] 케이스인지 애매한 사진 3장을 남길지: 갤럭시 `62c04daa….png`, `cetizen_s27ultrarumor_04.jpg`, 아이폰 `images (6).jpeg`
-
 ## 완료
 - [x] 기획서, README, 폴더 구조, 아이디어 발표 자료
 - [x] 사진 수집: 아이폰 51 → 103장, 갤럭시 54 → 107장 (폴더블 포함으로 범위 변경)
@@ -76,3 +58,4 @@
 - [x] E1, E2, 증강 비교, seed 반복 (1차)
 - [x] 저장 기준 수정(정확도 같으면 val 손실 낮은 epoch), ConvNeXt 재학습(`_v2`), ResNet-18 20 epoch (2차)
 - [x] 최종 모델 결정 (val 기준), test 평가
+- [x] 2차 학습 결과 커밋 (`results/`의 `_v2`, `_e20` 4개 실행, `summary.csv`)
