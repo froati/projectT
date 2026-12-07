@@ -1,0 +1,57 @@
+{
+  "run_name": "convnext_tiny_finetune_augoff_s42",
+  "checkpoint": "checkpoints/convnext_tiny_finetune_augoff_s42.pth",
+  "classes": [
+    "galaxy",
+    "iphone"
+  ],
+  "val_acc": 1.0,
+  "device": "cpu",
+  "sets": {
+    "test": {
+      "n": 31,
+      "accuracy": 1.0,
+      "confusion": [
+        [
+          16,
+          0
+        ],
+        [
+          0,
+          15
+        ]
+      ],
+      "ms_per_image": 91.5
+    },
+    "test_masked": {
+      "n": 31,
+      "accuracy": 1.0,
+      "confusion": [
+        [
+          16,
+          0
+        ],
+        [
+          0,
+          15
+        ]
+      ],
+      "ms_per_image": 109.3
+    },
+    "test_real": {
+      "n": 20,
+      "accuracy": 1.0,
+      "confusion": [
+        [
+          10,
+          0
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "ms_per_image": 98.7
+    }
+  }
+}

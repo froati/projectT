@@ -3,3 +3,7 @@ resnet18_finetune_augon_s42,0.903,0.871,,,4.0,cuda
 convnext_tiny_finetune_augon_s42,1.0,1.0,,,9.6,cuda
 resnet18_finetune_augon_s42_e20,0.935,0.871,,,3.9,cuda
 convnext_tiny_finetune_augon_s42_v2,1.0,1.0,,,6.6,cuda
+convnext_tiny_finetune_augon_s42_v2,1.0,1.0,0.968,1.0,85.4,cpu
+resnet18_finetune_augon_s42_e20,0.935,0.871,0.806,1.0,50.6,cpu
+convnext_tiny_finetune_augon_s42,1.0,1.0,1.0,1.0,91.3,cpu
+convnext_tiny_finetune_augoff_s42,1.0,1.0,1.0,1.0,91.5,cpu

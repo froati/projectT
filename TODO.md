@@ -9,15 +9,16 @@
 - 최종 모델: **`convnext_tiny_finetune_augon_s42_v2`** — val 100%, test 100% (31/31), 확률 중앙값 99.9%
 - 비교 모델: ResNet-18 finetune 20 epoch — val 평균 94.6% (seed 3개), test 87.1%
 - 결과: `results/summary.csv`. 가중치는 Drive `MyDrive/projectT/checkpoints/`와 로컬 `checkpoints/` (Git 제외)
-- **아직 없는 것**: E3(`test_masked`)·E4(`test_real`) 사진, 웹앱 `app/app.py`
+- E3·E4 (로컬 CPU 평가, 12/7): 최종 모델 test_masked 96.8% (30/31), test_real 100% (20/20), CPU 85ms/장
+- **아직 없는 것**: 웹앱 `app/app.py`
 
 ## 할 일
 - [x] **실제 사진 촬영**: 아이폰·갤럭시 각 10장 → `data/test_real/{iphone,galaxy}/` (원래 파일 이름은 `data/test_real/sources.csv`. test셋과 같은 사진 1장 제외)
 - [x] **로고 가린 test셋**: test 31장 → `data/test_masked/{iphone,galaxy}/` (19장에 박스, 좌표는 `data/test_masked/boxes.csv`. 로고가 안 보이는 12장은 원본 그대로)
-- [ ] 두 사진 셋을 커밋하고 푸시
-- [ ] Colab **12단계** 실행 (E3·E4 평가, 재학습 없음) → 결과를 `results/`에 커밋
-- [ ] E3·E4 결과 분석: `predictions_test_masked.csv`, `predictions_test_real.csv`에서 틀린 사진 확인
-- [ ] 결과표 완성: 모델별 `val / test / test_masked / test_real / 추론 시간`
+- [x] 두 사진 셋을 커밋하고 푸시
+- [x] E3·E4 평가: Colab 대신 로컬 CPU에서 `evaluate.py` 실행 (conda `cv` 환경), 모델 4개 → `results/`
+- [x] E3·E4 결과 분석: 아래 "발표·보고서에 넣을 내용" 참고
+- [x] 결과표 완성: `results/summary.csv`의 `cpu` 행 (모델별 `val / test / test_masked / test_real / 추론 시간`)
 - [ ] **웹앱 `app/app.py`**: Gradio, `src/predict.py`의 `Predictor` 사용, 사진 업로드 + 웹캠, 클래스별 확률 표시
   - 가중치: `checkpoints/convnext_tiny_finetune_augon_s42_v2.pth`
   - 앱을 켤 때 모델을 한 번만 불러오고, 빈 이미지로 한 번 예측해 둠 (첫 예측 지연 방지)
@@ -47,6 +48,10 @@
 - 증강 on/off: val이 둘 다 100%라 구분 불가 → E4(`test_real`)에서 비교
 - 저장 기준 수정 효과: test 확률 중앙값 93.1% → 99.9%
 - 재현성: 같은 seed로 다시 학습하니 Colab GPU에서도 epoch별 기록이 똑같이 나옴
+- E3 (로고 가림): ConvNeXt `_v2` 100% → 96.8% (흰 배경 흰색 아이폰 15 Pro 1장만 갤럭시로, p=0.45), ResNet-18 87.1% → 80.6% (틀린 사진 4 → 6장, 가린 아이폰 2장 추가로 틀림). 로고를 가려도 ConvNeXt는 거의 유지 → 로고보다 카메라 모양 등을 본다고 볼 수 있음
+- E4 (실제 사진 20장): 4개 모델 모두 100%. 정답 확률 최솟값은 ConvNeXt `_v2` 0.992, ResNet-18 0.726
+- 증강 on/off (저장 기준 수정 전 모델끼리): E3·E4 모두 100%로 정확도 차이 없음. 정답 확률 중앙값은 off가 오히려 높음 (test_real 0.983 vs 0.966) → 이 데이터에선 증강 효과 확인 못 함
+- CPU 추론 시간 (이 PC): ConvNeXt-Tiny 약 85ms/장, ResNet-18 약 50ms/장
 - 한계: val·test가 각 31장(1장 = 3.2%p), 비슷한 연작 사진이 섞여 test 100%는 낙관적, 로고 의존 여부는 E3로 확인
 
 ## 완료

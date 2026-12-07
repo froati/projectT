@@ -1,12 +1,12 @@
 {
   "run_name": "convnext_tiny_finetune_augon_s42_v2",
-  "checkpoint": "/content/drive/MyDrive/projectT/checkpoints/convnext_tiny_finetune_augon_s42_v2.pth",
+  "checkpoint": "checkpoints/convnext_tiny_finetune_augon_s42_v2.pth",
   "classes": [
     "galaxy",
     "iphone"
   ],
   "val_acc": 1.0,
-  "device": "cuda",
+  "device": "cpu",
   "sets": {
     "test": {
       "n": 31,
@@ -21,7 +21,37 @@
           15
         ]
       ],
-      "ms_per_image": 6.6
+      "ms_per_image": 85.4
+    },
+    "test_masked": {
+      "n": 31,
+      "accuracy": 0.967741935483871,
+      "confusion": [
+        [
+          16,
+          0
+        ],
+        [
+          1,
+          14
+        ]
+      ],
+      "ms_per_image": 85.2
+    },
+    "test_real": {
+      "n": 20,
+      "accuracy": 1.0,
+      "confusion": [
+        [
+          10,
+          0
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "ms_per_image": 88.9
     }
   }
 }

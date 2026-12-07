@@ -1,12 +1,12 @@
 {
   "run_name": "resnet18_finetune_augon_s42_e20",
-  "checkpoint": "/content/drive/MyDrive/projectT/checkpoints/resnet18_finetune_augon_s42_e20.pth",
+  "checkpoint": "checkpoints/resnet18_finetune_augon_s42_e20.pth",
   "classes": [
     "galaxy",
     "iphone"
   ],
   "val_acc": 0.9354838709677419,
-  "device": "cuda",
+  "device": "cpu",
   "sets": {
     "test": {
       "n": 31,
@@ -21,7 +21,37 @@
           14
         ]
       ],
-      "ms_per_image": 3.9
+      "ms_per_image": 50.6
+    },
+    "test_masked": {
+      "n": 31,
+      "accuracy": 0.8064516129032258,
+      "confusion": [
+        [
+          13,
+          3
+        ],
+        [
+          3,
+          12
+        ]
+      ],
+      "ms_per_image": 40.9
+    },
+    "test_real": {
+      "n": 20,
+      "accuracy": 1.0,
+      "confusion": [
+        [
+          10,
+          0
+        ],
+        [
+          0,
+          10
+        ]
+      ],
+      "ms_per_image": 65.8
     }
   }
 }

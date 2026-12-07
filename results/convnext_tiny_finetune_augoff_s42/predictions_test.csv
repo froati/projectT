@@ -1,0 +1,32 @@
+file,true,pred,correct,p_galaxy,p_iphone
+20240715172616_65944.jpg,galaxy,galaxy,1,0.9932,0.0068
+2345050_1169609_2037.jpg,galaxy,galaxy,1,0.9731,0.0269
+9cda54f414e6c10f73d6bf57ffba93e8.jpg,galaxy,galaxy,1,0.9907,0.0093
+_6_600.jpg,galaxy,galaxy,1,0.9954,0.0046
+akarsh-pm-_dFR9Of4R0Y-unsplash.jpg,galaxy,galaxy,1,0.9011,0.0989
+anh-nhat-12sOm8WCVBQ-unsplash.jpg,galaxy,galaxy,1,0.9858,0.0142
+anh-nhat-udyFAslL8Ew-unsplash.jpg,galaxy,galaxy,1,0.9411,0.0589
+d-c-tr-nh-H-6x5Wb5Wq0-unsplash.jpg,galaxy,galaxy,1,0.9269,0.0731
+daniel-romero-zy3IdLUqGH8-unsplash.jpg,galaxy,galaxy,1,0.952,0.048
+evgeny-opanasenko-yzDvgXN3nIY-unsplash.jpg,galaxy,galaxy,1,0.5463,0.4537
+georgiy-lyamin-Cre_frE9bUw-unsplash.jpg,galaxy,galaxy,1,0.8818,0.1182
+images (12).jpg,galaxy,galaxy,1,0.9392,0.0608
+images (15).jpg,galaxy,galaxy,1,0.9631,0.0369
+images (5).jpg,galaxy,galaxy,1,0.9696,0.0304
+joshua-katt-TmlrYpWJD9g-unsplash.jpg,galaxy,galaxy,1,0.8966,0.1034
+k271286p1n1.jpg,galaxy,galaxy,1,0.9943,0.0057
+arun-prakash-IchNnmKr81g-unsplash.jpg,iphone,iphone,1,0.0268,0.9732
+chico__fotografo-eJFMPXcTtbU-unsplash.jpg,iphone,iphone,1,0.0677,0.9323
+g-zxi4HT2Rww8-unsplash.jpg,iphone,iphone,1,0.0308,0.9692
+images (15).jpeg,iphone,iphone,1,0.0233,0.9767
+images (16).jpeg,iphone,iphone,1,0.0314,0.9686
+images (17).jpeg,iphone,iphone,1,0.0169,0.9831
+images (28).jpeg,iphone,iphone,1,0.0759,0.9241
+images (31).jpeg,iphone,iphone,1,0.0116,0.9884
+images (34).jpeg,iphone,iphone,1,0.0301,0.9699
+images (36).jpeg,iphone,iphone,1,0.0655,0.9345
+images.png,iphone,iphone,1,0.0816,0.9184
+jeri-van-der-mooren-_qn9z9WEwHg-unsplash.jpg,iphone,iphone,1,0.0108,0.9892
+lucia-gherra-8rofVOZHlXk-unsplash.jpg,iphone,iphone,1,0.0855,0.9145
+thai-nguyen-nCQBvJ7mBd8-unsplash.jpg,iphone,iphone,1,0.0099,0.9901
+thai-nguyen-q7n9Cz0Bw3c-unsplash.jpg,iphone,iphone,1,0.1297,0.8703
