@@ -4,17 +4,20 @@
     python app/app.py                  # 노트북에서만: http://127.0.0.1:7860
     python app/app.py --share          # 폰 접속용 공개 링크(https://….gradio.live) 생성. 인터넷 필요
     python app/app.py --lan            # 같은 와이파이의 폰에서 http://<노트북 IP>:7860 으로 접속
-
---share나 --lan으로 켜면 노트북 화면 위쪽에 접속 주소 QR 코드가 나온다. 폰 카메라로 찍어 접속한다.
     python app/app.py --ckpt checkpoints/<이름>.pth
 
-폰에서 사진 칸을 누르고 "사진 찍기"(카메라)를 고르면 후면 카메라로 바로 찍어 예측한다.
+탭:
+    예측          폰에서 사진 칸을 누르고 "사진 찍기"(카메라)를 고르면 후면 카메라로 찍어 바로 예측한다
+    최근 예측     최근 예측한 사진 5장 (app/recent/에 임시 저장, 2초마다 새로고침 → 폰에서 찍은 사진이 노트북에도 뜬다)
+    폰 접속 (QR)  --share나 --lan으로 켰을 때 접속 주소 QR 코드. 폰 카메라로 찍어 접속한다
 """
 import argparse
 import socket
 import sys
+import threading
 import time
 import webbrowser
+from datetime import datetime
 from pathlib import Path
 
 import gradio as gr
@@ -30,6 +33,11 @@ KOREAN = {"iphone": "아이폰", "galaxy": "갤럭시"}
 LOW_CONFIDENCE = 0.7  # 이보다 낮으면 "확신 낮음"으로 표시
 PHONE_URL = {"url": None}  # 폰 접속 주소. 앱을 켠 뒤(공개 링크가 생긴 뒤) 채운다
 
+RECENT_DIR = ROOT / "app" / "recent"  # 최근 예측 사진 임시 저장 (Git에 올리지 않음)
+RECENT_KEEP = 5
+RECENT_MAX_SIDE = 800  # 저장할 때 긴 변 크기 (폰 원본은 너무 커서 줄인다)
+_recent_lock = threading.Lock()
+
 # 데모용 예시 사진: 실제 사진(E4)과 로고 가린 사진(E3)
 EXAMPLES = [
     "data/test_real/iphone/iphone_real_001.jpg",
@@ -37,6 +45,39 @@ EXAMPLES = [
     "data/test_masked/iphone/thai-nguyen-nCQBvJ7mBd8-unsplash.jpg",
     "data/test_masked/galaxy/images (5).jpg",
 ]
+
+
+def save_recent(img: Image.Image, best: str, prob: float):
+    """예측한 사진을 저장하고 최신 RECENT_KEEP장만 남긴다. 파일 이름에 시각·결과를 넣는다."""
+    img = img.convert("RGB")
+    img.thumbnail((RECENT_MAX_SIDE, RECENT_MAX_SIDE))
+    stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
+    with _recent_lock:
+        RECENT_DIR.mkdir(parents=True, exist_ok=True)
+        img.save(RECENT_DIR / f"{stamp}_{best}_{prob * 100:.1f}.jpg", quality=90)
+        for old in sorted(RECENT_DIR.glob("*.jpg"), reverse=True)[RECENT_KEEP:]:
+            old.unlink(missing_ok=True)
+
+
+def list_recent():
+    """최근 예측 사진 (최신이 먼저)과 설명: '아이폰 98.7% · 14:03:21'."""
+    items = []
+    with _recent_lock:
+        files = sorted(RECENT_DIR.glob("*.jpg"), reverse=True)[:RECENT_KEEP] if RECENT_DIR.exists() else []
+    for f in files:
+        try:
+            date, hms, _, cls, prob = f.stem.split("_")
+            caption = f"{KOREAN.get(cls, cls)} {prob}% · {hms[:2]}:{hms[2:4]}:{hms[4:]}"
+        except ValueError:
+            caption = f.stem
+        items.append((str(f), caption))
+    return items
+
+
+def make_qr(url):
+    qr = qrcode.QRCode(border=2, box_size=10)
+    qr.add_data(url)
+    return qr.make_image(fill_color="black", back_color="white").get_image().convert("RGB")
 
 
 def build_app(predictor: Predictor):
@@ -47,6 +88,7 @@ def build_app(predictor: Predictor):
         probs = predictor(img)
         ms = 1000 * (time.perf_counter() - t0)
         best = max(probs, key=probs.get)
+        save_recent(img, best, probs[best])
         label = {KOREAN.get(c, c): p for c, p in probs.items()}
         msg = f"### 결과: **{KOREAN.get(best, best)}** ({probs[best]:.1%})"
         if probs[best] < LOW_CONFIDENCE:
@@ -54,57 +96,65 @@ def build_app(predictor: Predictor):
         msg += f"\n\n추론 시간 {ms:.0f}ms"
         return label, msg
 
+    def show_qr():
+        url = PHONE_URL["url"]
+        if not url:
+            return None, "`--share` 또는 `--lan`으로 켜면 폰 접속용 QR 코드가 나옵니다."
+        return make_qr(url), f"### 폰 카메라로 QR을 찍어 접속하세요\n\n`{url}`"
+
     with gr.Blocks(title="아이폰 vs 갤럭시 분류") as demo:
-        gr.Markdown(
-            "# 아이폰 vs 갤럭시 분류\n"
-            "사진 칸을 눌러 **카메라로 폰 뒷면**을 찍으세요. 찍으면 바로 결과가 나옵니다.\n"
-            "케이스를 끼운 사진은 학습 범위 밖입니다."
-        )
-        # 노트북 화면에만 보이는 QR 코드: 폰으로 찍어 접속한다 (폰 화면에서는 숨김)
-        with gr.Accordion("폰으로 접속 (QR 코드)", open=True, visible=False) as qr_box:
-            with gr.Row():
-                qr_image = gr.Image(show_label=False, interactive=False, buttons=[], height=220, width=220)
-                qr_text = gr.Markdown()
-        with gr.Row():
-            with gr.Column():
-                # 폰에서는 업로드 칸을 누르면 "사진 찍기"(기본 카메라 앱, 후면)가 뜬다. 가장 안정적인 방법.
-                # 웹캠 탭은 https(--share)에서만 폰 카메라를 쓸 수 있어서 보조로 둔다.
-                image = gr.Image(
-                    type="pil",
-                    sources=["upload", "webcam"],
-                    webcam_options=gr.WebcamOptions(
-                        mirror=False,  # 좌우 반전 없이 찍힌 그대로
-                        constraints={"video": {"facingMode": "environment"}},  # 폰에서는 후면 카메라
-                    ),
-                    label="폰 뒷면 사진",
-                    height=360,
+        gr.Markdown("# 아이폰 vs 갤럭시 분류")
+        with gr.Tabs():
+            with gr.Tab("예측"):
+                gr.Markdown(
+                    "사진 칸을 눌러 **카메라로 폰 뒷면**을 찍으세요. 찍으면 바로 결과가 나옵니다.\n"
+                    "케이스를 끼운 사진은 학습 범위 밖입니다."
                 )
-                button = gr.Button("예측", variant="primary")
-            with gr.Column():
-                label = gr.Label(num_top_classes=2, label="클래스별 확률")
-                info = gr.Markdown()
-        examples = [str(ROOT / p) for p in EXAMPLES if (ROOT / p).exists()]
-        if examples:
-            gr.Examples(examples=examples, inputs=image, label="예시 (실제 사진, 로고 가린 사진)")
+                with gr.Row():
+                    with gr.Column():
+                        # 폰에서는 업로드 칸을 누르면 "사진 찍기"(기본 카메라 앱, 후면)가 뜬다. 가장 안정적인 방법.
+                        # 웹캠 탭은 https(--share)에서만 폰 카메라를 쓸 수 있어서 보조로 둔다.
+                        image = gr.Image(
+                            type="pil",
+                            sources=["upload", "webcam"],
+                            webcam_options=gr.WebcamOptions(
+                                mirror=False,  # 좌우 반전 없이 찍힌 그대로
+                                constraints={"video": {"facingMode": "environment"}},  # 폰에서는 후면 카메라
+                            ),
+                            label="폰 뒷면 사진",
+                            height=360,
+                        )
+                    with gr.Column():
+                        label = gr.Label(num_top_classes=2, label="클래스별 확률")
+                        info = gr.Markdown()
+                examples = [str(ROOT / p) for p in EXAMPLES if (ROOT / p).exists()]
+                if examples:
+                    gr.Examples(examples=examples, inputs=image, label="예시 (실제 사진, 로고 가린 사진)")
 
-        button.click(predict, inputs=image, outputs=[label, info])
+            with gr.Tab("최근 예측"):
+                gr.Markdown(f"최근 예측한 사진 {RECENT_KEEP}장 (최신이 왼쪽). 폰에서 찍은 사진도 여기에 뜹니다.")
+                gallery = gr.Gallery(value=list_recent, show_label=False, columns=RECENT_KEEP,
+                                     height=420, object_fit="contain")
+
+            with gr.Tab("폰 접속 (QR)"):
+                with gr.Row():
+                    qr_image = gr.Image(show_label=False, interactive=False, buttons=[], height=320, width=320)
+                    qr_text = gr.Markdown()
+
         image.change(predict, inputs=image, outputs=[label, info])  # 사진을 넣으면 바로 예측
-
-        def show_qr(request: gr.Request):
-            url = PHONE_URL["url"]
-            host = (request.headers.get("host", "") if request else "").split(":")[0]
-            if not url or host not in ("127.0.0.1", "localhost"):  # 폰(공개 링크·LAN 주소)에서는 숨김
-                return gr.Accordion(visible=False), None, ""
-            return gr.Accordion(visible=True), make_qr(url), f"폰 카메라로 QR을 찍어 접속하세요.\n\n`{url}`"
-
-        demo.load(show_qr, outputs=[qr_box, qr_image, qr_text])
+        gr.Timer(2).tick(list_recent, outputs=gallery)  # 다른 기기(폰)에서 찍은 사진도 반영
+        demo.load(show_qr, outputs=[qr_image, qr_text])
     return demo
 
 
-def make_qr(url):
-    qr = qrcode.QRCode(border=2, box_size=10)
-    qr.add_data(url)
-    return qr.make_image(fill_color="black", back_color="white").get_image().convert("RGB")
+def lan_ip():
+    """이 노트북의 와이파이 IP (실제로 패킷을 보내지는 않음)."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("8.8.8.8", 80))
+            return s.getsockname()[0]
+        except OSError:
+            return "127.0.0.1"
 
 
 def main():
@@ -126,10 +176,11 @@ def main():
     print(f"모델 준비 완료: {Path(args.ckpt).name} ({time.perf_counter() - t0:.1f}s)")
 
     demo = build_app(predictor)
-    _, local_url, share_url = demo.launch(
+    _, _, share_url = demo.launch(
         share=args.share,
         server_name="0.0.0.0" if args.lan else None,
         server_port=args.port,
+        allowed_paths=[str(RECENT_DIR)],  # 최근 예측 사진을 화면에 보여 주려면 필요
         prevent_thread_lock=True,  # 공개 링크 주소를 받은 뒤 QR을 만들려고 여기서 멈추지 않게 한다
     )
     if share_url:
@@ -142,16 +193,6 @@ def main():
         print(f"폰 접속 주소: {PHONE_URL['url']}")
     webbrowser.open(f"http://127.0.0.1:{args.port}")  # QR이 준비된 뒤에 노트북 브라우저를 연다
     demo.block_thread()
-
-
-def lan_ip():
-    """이 노트북의 와이파이 IP (실제로 패킷을 보내지는 않음)."""
-    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
-        try:
-            s.connect(("8.8.8.8", 80))
-            return s.getsockname()[0]
-        except OSError:
-            return "127.0.0.1"
 
 
 if __name__ == "__main__":
