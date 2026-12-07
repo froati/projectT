@@ -1,13 +1,15 @@
 """아이폰·갤럭시 분류 데모 웹앱 (Gradio).
 
 사용법:
-    python app/app.py                  # http://127.0.0.1:7860
-    python app/app.py --share          # 폰으로 접속할 공개 링크도 만든다 (웹캠은 https라서 폰에서도 동작)
+    python app/app.py                  # 노트북에서만: http://127.0.0.1:7860
+    python app/app.py --share          # 폰 접속용 공개 링크(https://….gradio.live) 생성. 인터넷 필요
+    python app/app.py --lan            # 같은 와이파이의 폰에서 http://<노트북 IP>:7860 으로 접속
     python app/app.py --ckpt checkpoints/<이름>.pth
 
-사진을 올리거나 웹캠으로 찍으면 아이폰/갤럭시 확률을 보여 준다.
+폰에서 사진 칸을 누르고 "사진 찍기"(카메라)를 고르면 후면 카메라로 바로 찍어 예측한다.
 """
 import argparse
+import socket
 import sys
 import time
 from pathlib import Path
@@ -50,16 +52,22 @@ def build_app(predictor: Predictor):
     with gr.Blocks(title="아이폰 vs 갤럭시 분류") as demo:
         gr.Markdown(
             "# 아이폰 vs 갤럭시 분류\n"
-            "폰 **뒷면** 사진을 올리거나 웹캠으로 찍으세요. 케이스를 끼운 사진은 학습 범위 밖입니다."
+            "사진 칸을 눌러 **카메라로 폰 뒷면**을 찍으세요. 찍으면 바로 결과가 나옵니다.\n"
+            "케이스를 끼운 사진은 학습 범위 밖입니다."
         )
         with gr.Row():
             with gr.Column():
+                # 폰에서는 업로드 칸을 누르면 "사진 찍기"(기본 카메라 앱, 후면)가 뜬다. 가장 안정적인 방법.
+                # 웹캠 탭은 https(--share)에서만 폰 카메라를 쓸 수 있어서 보조로 둔다.
                 image = gr.Image(
                     type="pil",
-                    sources=["upload", "webcam", "clipboard"],
-                    webcam_options=gr.WebcamOptions(mirror=False),  # 좌우 반전 없이 찍힌 그대로
+                    sources=["upload", "webcam"],
+                    webcam_options=gr.WebcamOptions(
+                        mirror=False,  # 좌우 반전 없이 찍힌 그대로
+                        constraints={"video": {"facingMode": "environment"}},  # 폰에서는 후면 카메라
+                    ),
                     label="폰 뒷면 사진",
-                    height=420,
+                    height=360,
                 )
                 button = gr.Button("예측", variant="primary")
             with gr.Column():
@@ -78,7 +86,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ckpt", default=str(DEFAULT_CKPT))
     ap.add_argument("--device", default="cpu")
-    ap.add_argument("--share", action="store_true", help="공개 링크 만들기 (폰 접속용)")
+    ap.add_argument("--share", action="store_true", help="공개 https 링크 만들기 (폰 접속용, 인터넷 필요)")
+    ap.add_argument("--lan", action="store_true", help="같은 와이파이의 폰에서 접속 허용")
     ap.add_argument("--port", type=int, default=7860)
     args = ap.parse_args()
 
@@ -91,7 +100,24 @@ def main():
     predictor(Image.new("RGB", (224, 224)))
     print(f"모델 준비 완료: {Path(args.ckpt).name} ({time.perf_counter() - t0:.1f}s)")
 
-    build_app(predictor).launch(share=args.share, server_port=args.port, inbrowser=True)
+    if args.lan:
+        print(f"폰에서 접속 (같은 와이파이): http://{lan_ip()}:{args.port}")
+    build_app(predictor).launch(
+        share=args.share,
+        server_name="0.0.0.0" if args.lan else None,
+        server_port=args.port,
+        inbrowser=True,
+    )
+
+
+def lan_ip():
+    """이 노트북의 와이파이 IP (실제로 패킷을 보내지는 않음)."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("8.8.8.8", 80))
+            return s.getsockname()[0]
+        except OSError:
+            return "127.0.0.1"
 
 
 if __name__ == "__main__":
