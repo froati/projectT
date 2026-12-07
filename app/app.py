@@ -152,10 +152,6 @@ def build_app(predictor: Predictor):
         gr.Markdown("# 아이폰 vs 갤럭시 분류")
         with gr.Tabs():
             with gr.Tab("예측"):
-                gr.Markdown(
-                    "사진 칸을 눌러 **카메라로 폰 뒷면**을 찍으세요. 찍으면 바로 결과가 나옵니다.\n"
-                    "케이스를 끼운 사진은 학습 범위 밖입니다."
-                )
                 with gr.Row():
                     with gr.Column():
                         # 폰에서는 업로드 칸을 누르면 "사진 찍기"(기본 카메라 앱, 후면)가 뜬다. 가장 안정적인 방법.
