@@ -10,7 +10,7 @@
 - 비교 모델: ResNet-18 finetune 20 epoch — val 평균 94.6% (seed 3개), test 87.1%
 - 결과: `results/summary.csv`. 가중치는 Drive `MyDrive/projectT/checkpoints/`와 로컬 `checkpoints/` (Git 제외)
 - E3·E4 (로컬 CPU 평가, 12/7): 최종 모델 test_masked 96.8% (30/31), test_real 100% (20/20), CPU 85ms/장
-- **아직 없는 것**: 웹앱 `app/app.py`
+- 웹앱: `app/app.py` (conda `cv` 환경에 gradio 6.33 설치, 실행: `conda activate cv` → `python app/app.py`)
 
 ## 할 일
 - [x] **실제 사진 촬영**: 아이폰·갤럭시 각 10장 → `data/test_real/{iphone,galaxy}/` (원래 파일 이름은 `data/test_real/sources.csv`. test셋과 같은 사진 1장 제외)
@@ -19,7 +19,7 @@
 - [x] E3·E4 평가: Colab 대신 로컬 CPU에서 `evaluate.py` 실행 (conda `cv` 환경), 모델 4개 → `results/`
 - [x] E3·E4 결과 분석: 아래 "발표·보고서에 넣을 내용" 참고
 - [x] 결과표 완성: `results/summary.csv`의 `cpu` 행 (모델별 `val / test / test_masked / test_real / 추론 시간`)
-- [ ] **웹앱 `app/app.py`**: Gradio, `src/predict.py`의 `Predictor` 사용, 사진 업로드 + 웹캠, 클래스별 확률 표시
+- [x] **웹앱 `app/app.py`** 작성 (실행 확인은 아래 항목): Gradio, `src/predict.py`의 `Predictor` 사용, 사진 업로드 + 웹캠, 클래스별 확률 표시
   - 가중치: `checkpoints/convnext_tiny_finetune_augon_s42_v2.pth`
   - 앱을 켤 때 모델을 한 번만 불러오고, 빈 이미지로 한 번 예측해 둠 (첫 예측 지연 방지)
   - `--share` 옵션 (필요할 때 폰으로 접속)
