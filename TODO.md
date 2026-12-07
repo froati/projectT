@@ -19,13 +19,13 @@
 - [x] E3·E4 평가: Colab 대신 로컬 CPU에서 `evaluate.py` 실행 (conda `cv` 환경), 모델 4개 → `results/`
 - [x] E3·E4 결과 분석: 아래 "발표·보고서에 넣을 내용" 참고
 - [x] 결과표 완성: `results/summary.csv`의 `cpu` 행 (모델별 `val / test / test_masked / test_real / 추론 시간`)
-- [x] **웹앱 `app/app.py`** 작성 (실행 확인은 아래 항목): Gradio, `src/predict.py`의 `Predictor` 사용, 사진 업로드 + 웹캠, 클래스별 확률 표시
+- [x] **웹앱 `app/app.py`** 작성: Gradio, `src/predict.py`의 `Predictor` 사용, 사진 업로드 + 웹캠, 클래스별 확률 표시
   - 가중치: `checkpoints/convnext_tiny_finetune_augon_s42_v2.pth`
   - 앱을 켤 때 모델을 한 번만 불러오고, 빈 이미지로 한 번 예측해 둠 (첫 예측 지연 방지)
   - `--share` 옵션 (필요할 때 폰으로 접속)
-- [ ] 발표 노트북에 환경 설치 (`pip install -r requirements.txt`), 가중치 넣고 웹앱 실행 확인
-- [ ] 발표 노트북 CPU에서 추론 시간 재기: `python src/evaluate.py --ckpt checkpoints/convnext_tiny_finetune_augon_s42_v2.pth --device cpu`
-- [ ] 강의실 조건으로 데모 리허설: 현장에서 폰 촬영 → 예측, 로고를 손가락으로 가린 사진
+- [x] 발표 노트북(이 PC) 환경: conda `cv` (torch 2.14 CPU, gradio 6.33), 가중치 `checkpoints/`, 웹앱 실행 확인
+- [x] 발표 노트북 CPU 추론 시간: ConvNeXt-Tiny 약 85ms/장, ResNet-18 약 50ms/장
+- [ ] 강의실 조건으로 데모 리허설: 현장에서 폰 촬영 → 예측, 로고를 손가락으로 가린 사진. **데모는 케이스 낀 폰으로 진행** (학습 범위 밖이라 리허설에서 꼭 먼저 확인)
 - [ ] **백업 데모 영상 녹화** (라이브 데모 실패 대비)
 - [ ] 발표 자료: 데이터·모델, 결과 1 (E1·E2), 결과 2 (E3·E4), 결론, 데모 → 합치기 (7~8장, 아이디어 발표 자료의 데이터 수치 "~150" → 210장으로 수정)
 - [ ] README: 진행 상태 문구(11/30 기준) 고치기, 결과표·최종 모델 이름·웹앱 실행 방법 추가
