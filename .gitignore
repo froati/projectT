@@ -27,3 +27,6 @@ data/raw_excluded/
 
 # 웹앱 최근 예측 사진 (임시)
 app/recent/
+
+# 웹앱 실행 때 생기는 Gradio 캐시
+.gradio/

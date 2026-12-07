@@ -1,0 +1,94 @@
+{
+  "run_name": "resnet18_transfer_augon_s42_bnfix",
+  "model": "resnet18",
+  "mode": "transfer",
+  "aug": "on",
+  "optimizer": "sgd",
+  "lr": 0.001,
+  "epochs": 10,
+  "batch": 16,
+  "seed": 42,
+  "classes": [
+    "galaxy",
+    "iphone"
+  ],
+  "n_train": 148,
+  "n_val": 31,
+  "best_val_acc": 0.8387096774193549,
+  "best_val_loss": 0.3804188120749689,
+  "best_epoch": 7,
+  "train_seconds": 89.2,
+  "checkpoint": "C:\\CV\\projectT\\checkpoints\\resnet18_transfer_augon_s42_bnfix.pth",
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.680518388748169,
+      "train_acc": 0.581081081081081,
+      "val_loss": 0.8607654052395974,
+      "val_acc": 0.4838709677419355
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6612142171408679,
+      "train_acc": 0.6148648648648649,
+      "val_loss": 0.6114900448629933,
+      "val_acc": 0.6129032258064516
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.5527264814119082,
+      "train_acc": 0.722972972972973,
+      "val_loss": 0.4734545205869982,
+      "val_acc": 0.8064516129032258
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.396823548787349,
+      "train_acc": 0.8581081081081081,
+      "val_loss": 0.4788104930231648,
+      "val_acc": 0.7741935483870968
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.42104671935777405,
+      "train_acc": 0.8040540540540541,
+      "val_loss": 0.7123308311547002,
+      "val_acc": 0.6451612903225806
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.4186129763319686,
+      "train_acc": 0.7905405405405406,
+      "val_loss": 0.4654840538578649,
+      "val_acc": 0.7741935483870968
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.3976760120005221,
+      "train_acc": 0.7702702702702703,
+      "val_loss": 0.3804188120749689,
+      "val_acc": 0.8387096774193549
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.33760584407561534,
+      "train_acc": 0.8716216216216216,
+      "val_loss": 0.4591541718090734,
+      "val_acc": 0.8387096774193549
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.38033015623285965,
+      "train_acc": 0.8243243243243243,
+      "val_loss": 0.3642383208197932,
+      "val_acc": 0.7741935483870968
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.2550502906779985,
+      "train_acc": 0.9121621621621622,
+      "val_loss": 0.37645228543589193,
+      "val_acc": 0.8064516129032258
+    }
+  ]
+}

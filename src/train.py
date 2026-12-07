@@ -40,6 +40,14 @@ def set_seed(seed):
 def run_epoch(model, loader, criterion, device, optimizer=None):
     training = optimizer is not None
     model.train(training)
+    if training:
+        # 전이학습: 고정한 층의 BatchNorm은 학습 중에도 평가 모드로 둔다.
+        # train 모드로 두면 가중치는 고정이어도 batch 통계로 정규화하고 ImageNet 통계(running mean/var)를
+        # 덮어써서, 마지막 층이 epoch마다 바뀌는 특징을 쫓게 된다 (12/7 발견, 그 전 전이학습 결과에 영향).
+        # 파인튜닝은 BatchNorm도 학습하므로 해당 없음.
+        for m in model.modules():
+            if isinstance(m, nn.modules.batchnorm._BatchNorm) and not any(p.requires_grad for p in m.parameters()):
+                m.eval()
     total_loss, correct, count = 0.0, 0, 0
     with torch.set_grad_enabled(training):
         for x, y in loader:
