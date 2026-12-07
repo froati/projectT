@@ -7,11 +7,13 @@
     python app/app.py --ckpt checkpoints/<이름>.pth
 
 탭:
-    예측          폰에서 사진 칸을 누르고 "사진 찍기"(카메라)를 고르면 후면 카메라로 찍어 바로 예측한다
-    최근 예측     최근 예측한 사진 5장 (app/recent/에 임시 저장, 2초마다 새로고침 → 폰에서 찍은 사진이 노트북에도 뜬다)
+    예측          폰에서 사진 칸을 누르고 "사진 찍기"(카메라)를 고르면 후면 카메라로 찍어 바로 예측한다.
+                  예시 밑에 최근 예측한 사진 5장이 나온다 (app/recent/에 임시 저장, 2초마다 새로고침 →
+                  폰에서 찍은 사진도 노트북에 뜬다). 사진을 사진 칸으로 끌어다 놓거나 누르면 다시 예측한다
     폰 접속 (QR)  --share나 --lan으로 켰을 때 접속 주소 QR 코드. 폰 카메라로 찍어 접속한다
 """
 import argparse
+import hashlib
 import socket
 import sys
 import threading
@@ -38,6 +40,40 @@ RECENT_KEEP = 5
 RECENT_MAX_SIDE = 800  # 저장할 때 긴 변 크기 (폰 원본은 너무 커서 줄인다)
 _recent_lock = threading.Lock()
 
+# 최근 예측 사진을 사진 칸으로 끌어다 놓기: 브라우저 안의 사진은 파일이 아니라서 Gradio가 받지 못한다.
+# 그래서 놓은 사진의 파일 이름을 숨은 입력란(#recent-drop)에 적고, 서버가 그 사진을 사진 칸에 넣는다.
+DROP_JS = """
+() => {
+  const recentImg = (el) => el && el.closest && el.closest('#recent-gallery') && el.closest('img, button, .thumbnail-item');
+  const dropZone = (el) => el && el.closest && el.closest('#input-image');
+  document.addEventListener('dragstart', (e) => {
+    const item = recentImg(e.target);
+    if (!item) return;
+    const img = item.tagName === 'IMG' ? item : item.querySelector('img');
+    if (!img) return;
+    const name = decodeURIComponent((img.currentSrc || img.src).split('?')[0]).split(/[\\/=]/).pop();
+    e.dataTransfer.setData('text/x-recent', name);
+    e.dataTransfer.effectAllowed = 'copy';
+  }, true);
+  document.addEventListener('dragover', (e) => {
+    if (dropZone(e.target) && e.dataTransfer.types.includes('text/x-recent')) e.preventDefault();
+  }, true);
+  document.addEventListener('drop', (e) => {
+    if (!dropZone(e.target)) return;
+    const name = e.dataTransfer.getData('text/x-recent');
+    if (!name) return;  // 컴퓨터의 파일을 끌어온 경우는 Gradio가 원래대로 처리
+    e.preventDefault();
+    e.stopPropagation();
+    const box = document.querySelector('#recent-drop textarea, #recent-drop input');
+    if (!box) return;
+    box.value = name + '|' + Date.now();  // 같은 사진을 두 번 놓아도 바뀐 것으로 보이게
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+    box.dispatchEvent(new Event('change', { bubbles: true }));
+  }, true);
+}
+"""
+CSS = "#recent-drop { display: none !important; }"
+
 # 데모용 예시 사진: 실제 사진(E4)과 로고 가린 사진(E3)
 EXAMPLES = [
     "data/test_real/iphone/iphone_real_001.jpg",
@@ -57,6 +93,36 @@ def save_recent(img: Image.Image, best: str, prob: float):
         img.save(RECENT_DIR / f"{stamp}_{best}_{prob * 100:.1f}.jpg", quality=90)
         for old in sorted(RECENT_DIR.glob("*.jpg"), reverse=True)[RECENT_KEEP:]:
             old.unlink(missing_ok=True)
+
+
+def _pixels_hash(img: Image.Image) -> str:
+    return hashlib.md5(img.convert("RGB").tobytes()).hexdigest()
+
+
+def is_recent(img: Image.Image) -> bool:
+    """최근 예측 사진을 다시 넣은 것이면 True (같은 사진을 또 저장하지 않으려고)."""
+    if not RECENT_DIR.exists() or max(img.size) > RECENT_MAX_SIDE:
+        return False
+    h = _pixels_hash(img)
+    with _recent_lock:
+        files = list(RECENT_DIR.glob("*.jpg"))
+    for f in files:
+        try:
+            with Image.open(f) as saved:
+                if saved.size == img.size and _pixels_hash(saved) == h:
+                    return True
+        except OSError:
+            pass
+    return False
+
+
+def load_recent(name: str):
+    """최근 예측 폴더의 사진 하나를 연다. 폴더 밖 경로는 받지 않는다."""
+    path = RECENT_DIR / Path(name).name
+    if path.suffix != ".jpg" or not path.exists():
+        return None
+    with Image.open(path) as im:
+        return im.copy()
 
 
 def list_recent():
@@ -88,7 +154,8 @@ def build_app(predictor: Predictor):
         probs = predictor(img)
         ms = 1000 * (time.perf_counter() - t0)
         best = max(probs, key=probs.get)
-        save_recent(img, best, probs[best])
+        if not is_recent(img):  # 최근 예측 사진을 다시 넣은 경우는 또 저장하지 않는다
+            save_recent(img, best, probs[best])
         label = {KOREAN.get(c, c): p for c, p in probs.items()}
         msg = f"### 결과: **{KOREAN.get(best, best)}** ({probs[best]:.1%})"
         if probs[best] < LOW_CONFIDENCE:
@@ -101,6 +168,24 @@ def build_app(predictor: Predictor):
         if not url:
             return None, "`--share` 또는 `--lan`으로 켜면 폰 접속용 QR 코드가 나옵니다."
         return make_qr(url), f"### 폰 카메라로 QR을 찍어 접속하세요\n\n`{url}`"
+
+    def refresh_recent(shown):
+        items = list_recent()
+        if items == shown:  # 바뀐 게 없으면 다시 그리지 않는다 (끌어다 놓는 중에 사진이 사라지지 않게)
+            return gr.skip(), shown
+        return items, items
+
+    def pick_recent(evt: gr.SelectData):
+        """최근 예측 사진을 누르면 사진 칸에 넣는다 (끌어다 놓기가 안 될 때 대신)."""
+        value = evt.value or {}
+        path = (value.get("image") or {}).get("path") if isinstance(value, dict) else None
+        return load_recent(path) if path else gr.skip()
+
+    def drop_recent(payload):
+        """끌어다 놓은 최근 예측 사진(파일 이름|시각)을 사진 칸에 넣는다."""
+        name = (payload or "").split("|")[0]
+        img = load_recent(name) if name else None
+        return img if img is not None else gr.skip()
 
     with gr.Blocks(title="아이폰 vs 갤럭시 분류") as demo:
         gr.Markdown("# 아이폰 vs 갤럭시 분류")
@@ -123,6 +208,7 @@ def build_app(predictor: Predictor):
                             ),
                             label="폰 뒷면 사진",
                             height=360,
+                            elem_id="input-image",
                         )
                     with gr.Column():
                         label = gr.Label(num_top_classes=2, label="클래스별 확률")
@@ -131,10 +217,16 @@ def build_app(predictor: Predictor):
                 if examples:
                     gr.Examples(examples=examples, inputs=image, label="예시 (실제 사진, 로고 가린 사진)")
 
-            with gr.Tab("최근 예측"):
-                gr.Markdown(f"최근 예측한 사진 {RECENT_KEEP}장 (최신이 왼쪽). 폰에서 찍은 사진도 여기에 뜹니다.")
-                gallery = gr.Gallery(value=list_recent, show_label=False, columns=RECENT_KEEP,
-                                     height=420, object_fit="contain")
+                gr.Markdown(
+                    f"#### 최근 예측 {RECENT_KEEP}장\n"
+                    "최신이 왼쪽입니다. 폰에서 찍은 사진도 여기에 뜹니다. "
+                    "사진을 위의 사진 칸으로 **끌어다 놓거나 누르면** 다시 예측합니다."
+                )
+                gallery = gr.Gallery(value=list_recent, show_label=False, columns=RECENT_KEEP, height=260,
+                                     object_fit="contain", allow_preview=False, elem_id="recent-gallery")
+                # 끌어다 놓은 사진 이름을 서버로 넘기는 숨은 입력란 (CSS로 숨김, DROP_JS가 채운다)
+                drop_box = gr.Textbox(elem_id="recent-drop", container=False)
+                shown = gr.State([])
 
             with gr.Tab("폰 접속 (QR)"):
                 with gr.Row():
@@ -142,7 +234,9 @@ def build_app(predictor: Predictor):
                     qr_text = gr.Markdown()
 
         image.change(predict, inputs=image, outputs=[label, info])  # 사진을 넣으면 바로 예측
-        gr.Timer(2).tick(list_recent, outputs=gallery)  # 다른 기기(폰)에서 찍은 사진도 반영
+        gallery.select(pick_recent, outputs=image)
+        drop_box.change(drop_recent, inputs=drop_box, outputs=image)
+        gr.Timer(2).tick(refresh_recent, inputs=shown, outputs=[gallery, shown])  # 폰에서 찍은 사진도 반영
         demo.load(show_qr, outputs=[qr_image, qr_text])
     return demo
 
@@ -181,6 +275,8 @@ def main():
         server_name="0.0.0.0" if args.lan else None,
         server_port=args.port,
         allowed_paths=[str(RECENT_DIR)],  # 최근 예측 사진을 화면에 보여 주려면 필요
+        js=DROP_JS,
+        css=CSS,
         prevent_thread_lock=True,  # 공개 링크 주소를 받은 뒤 QR을 만들려고 여기서 멈추지 않게 한다
     )
     if share_url:
