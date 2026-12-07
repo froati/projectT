@@ -138,8 +138,12 @@ def build_app(predictor: Predictor):
     def refresh_recent(shown):
         items = list_recent()
         if items == shown:  # 바뀐 게 없으면 다시 그리지 않는다 (끌어다 놓는 중에 사진이 사라지지 않게)
-            return gr.skip(), shown
-        return gr.Dataset(samples=[[path] for path, _ in items], sample_labels=[c for _, c in items]), items
+            return gr.skip(), gr.skip(), shown
+        return gr.Dataset(samples=[[path] for path, _ in items]), recent_captions(items), items
+
+    def recent_captions(items):
+        # sample_labels를 쓰면 Dataset이 사진 대신 글자만 보여 줘서, 결과는 사진 밑에 한 줄로 따로 적는다
+        return "왼쪽부터: " + " | ".join(c for _, c in items) if items else "아직 예측한 사진이 없습니다."
 
     def pick_recent(index, shown):
         """최근 예측 사진을 누르면 예시처럼 사진 칸에 넣는다."""
@@ -184,12 +188,12 @@ def build_app(predictor: Predictor):
                 recent = gr.Dataset(
                     components=[image],
                     samples=[[path] for path, _ in initial],
-                    sample_labels=[c for _, c in initial],
                     type="index",
                     layout="gallery",
                     label=f"최근 예측 {RECENT_KEEP}장 (최신이 왼쪽, 예시처럼 끌어다 놓거나 누르면 다시 예측)",
                     samples_per_page=RECENT_KEEP,
                 )
+                recent_info = gr.Markdown(recent_captions(initial))
                 shown = gr.State(initial)
 
             with gr.Tab("폰 접속 (QR)"):
@@ -199,7 +203,7 @@ def build_app(predictor: Predictor):
 
         image.change(predict, inputs=image, outputs=[label, info])  # 사진을 넣으면 바로 예측
         recent.click(pick_recent, inputs=[recent, shown], outputs=image)
-        gr.Timer(2).tick(refresh_recent, inputs=shown, outputs=[recent, shown])  # 폰에서 찍은 사진도 반영
+        gr.Timer(2).tick(refresh_recent, inputs=shown, outputs=[recent, recent_info, shown])  # 폰에서 찍은 사진도 반영
         demo.load(show_qr, outputs=[qr_image, qr_text])
     return demo
 
