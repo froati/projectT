@@ -12,8 +12,8 @@
 - **아직 없는 것**: E3(`test_masked`)·E4(`test_real`) 사진, 웹앱 `app/app.py`
 
 ## 할 일
-- [ ] **실제 사진 촬영**: 아이폰·갤럭시를 케이스 없이 각 10장 찍어 `data/test_real/{iphone,galaxy}/`에 넣기 (강의실 책상·조명, 이름: `iphone_real_001.jpg`)
-- [ ] **로고 가린 test셋**: `split.csv`의 test 31장에서 로고를 검은 박스로 가려 `data/test_masked/{iphone,galaxy}/`에 넣기 (파일 이름은 원본 그대로)
+- [x] **실제 사진 촬영**: 아이폰·갤럭시 각 10장 → `data/test_real/{iphone,galaxy}/` (원래 파일 이름은 `data/test_real/sources.csv`. test셋과 같은 사진 1장 제외)
+- [x] **로고 가린 test셋**: test 31장 → `data/test_masked/{iphone,galaxy}/` (19장에 박스, 좌표는 `data/test_masked/boxes.csv`. 로고가 안 보이는 12장은 원본 그대로)
 - [ ] 두 사진 셋을 커밋하고 푸시
 - [ ] Colab **12단계** 실행 (E3·E4 평가, 재학습 없음) → 결과를 `results/`에 커밋
 - [ ] E3·E4 결과 분석: `predictions_test_masked.csv`, `predictions_test_real.csv`에서 틀린 사진 확인
